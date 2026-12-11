@@ -62,8 +62,11 @@ def main():
             os.makedirs(out_dir, exist_ok=True)
             out_path = os.path.join(out_dir, "entry.png")
             shutil.copyfile(SOURCE, out_path)
+            # Read the copy back and re-validate it as a whole PNG, so a
+            # truncated write can never pass as a finished entry.
             with open(out_path, "rb") as fh:
                 copied = fh.read()
+            validate(copied)
             if hashlib.sha256(copied).hexdigest() != digest:
                 fail(f"copy at {out_path} does not match the source")
             written.append(out_path)
